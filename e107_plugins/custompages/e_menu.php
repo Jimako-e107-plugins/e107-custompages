@@ -12,7 +12,7 @@ class custompages_menu
 {
 	public function config($menu = '')
 	{
-		custompages::lan();
+		custompages::lan(true);
 
 		$fields = array();
 		$fields['caption'] = array('title' => LAN_CAPTION, 'type' => 'text', 'multilan' => true, 'writeParms' => array('size' => 'xxlarge'));

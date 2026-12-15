@@ -28,20 +28,28 @@ class custompages
 
 
 	/**
-	 * Load the language file: the site language, else English.
+	 * Loads the plugin's language files (languages/{LANGUAGE}/...).
+	 *
+	 * @param bool $admin also the admin texts (admin area, Menu Manager options)
 	 */
-	public static function lan()
+	public static function lan($admin = false)
 	{
-		static $loaded = false;
+		static $loaded = array();
 
-		if($loaded)
+		if(isset($loaded[$admin ? 1 : 0]))
 		{
 			return;
 		}
 
-		$loaded = true;
-		$file = e_PLUGIN.'custompages/languages/'.e_LANGUAGE.'_custompages.php';
-		e107::includeLan(is_readable($file) ? $file : e_PLUGIN.'custompages/languages/English_custompages.php');
+		$loaded[$admin ? 1 : 0] = true;
+
+		e107::lan('custompages', 'global', true);
+		e107::lan('custompages', false, true);
+
+		if($admin)
+		{
+			e107::lan('custompages', true, true);
+		}
 	}
 
 

@@ -16,7 +16,7 @@ if(!getperms('P') || !e107::isInstalled('custompages'))
 }
 
 require_once(e_PLUGIN.'custompages/includes/custompages.php');
-custompages::lan();
+custompages::lan(true);
 
 
 class custompages_dispatcher extends e_admin_dispatcher

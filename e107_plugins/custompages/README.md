@@ -36,10 +36,16 @@ Values are stored in the plugin's own table, keyed by page id, never in
 `page_fields`: that column belongs to the chapter custom fields, so a page put
 in a chapter cannot overwrite them. A page in a chapter shows no plugin fields;
 its values stay and come back if it leaves the chapter. The same goes for a
-page saved with another template.
+page saved with another template, and for a template whose definition is
+deleted and created again. Deleting a page deletes its values (`e_event.php`).
 
 Lists (a repeatable group of fields) are not part of the plugin yet; they are
 planned as a field of type `method`, without tables of their own.
+
+## Language files
+
+`languages/English/English_global.php` (plugin name), `English_front.php`
+(menus), `English_admin.php` (admin area and Menu Manager options).
 
 ## Tables
 
@@ -79,7 +85,7 @@ shown at that address; templates read its fields with `sef=download`.
 ## Menu: Latest articles (`cpagemenu_menu`)
 
 The newest pages the visitor may see: standalone pages and pages of books and chapters the
-visitor may see. A list group with the title and the date as a badge. Menu Manager options: caption and limit (default 10).
+visitor may see, without holder pages. A list group with the title and the date as a badge. Menu Manager options: caption and limit (default 10).
 
 - Markup: `templates/pagelist_menu_template.php`, key `default`. A theme overrides it in
   `templates/custompages/pagelist_menu_template.php`.

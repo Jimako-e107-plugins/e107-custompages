@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<e107Plugin name="Custom Pages" lan="LAN_PLUGIN_CUSTOMPAGES_NAME" version="0.3.0" date="2026-12-15" compatibility="2.4" installRequired="true">
-	<author name="JM Support s.r.o." url="https://www.e107sk.com" />
+<e107Plugin name="Custom Pages" lan="LAN_PLUGIN_CUSTOMPAGES_NAME" version="0.4.0" date="2026-12-15" compatibility="2.4" installRequired="true">
+	<author name="JM Support s.r.o." url="https://www.jmsupport.sk" />
 	<summary lan="LAN_PLUGIN_CUSTOMPAGES_SUMMARY">Custom fields for standalone pages, chosen by the page template.</summary>
 	<description lan="LAN_PLUGIN_CUSTOMPAGES_DESCRIPTION">Lists the standalone pages (no chapter) and adds custom fields to them by their template. A standalone page whose template has a definition here gets a Fields form in the plugin and a tab in the page editor; the page template prints the values with shortcodes.</description>
 	<category>content</category>

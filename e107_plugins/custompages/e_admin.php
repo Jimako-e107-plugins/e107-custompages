@@ -39,7 +39,7 @@ class custompages_admin implements e_admin_addon_interface
 			return array();
 		}
 
-		custompages::lan();
+		custompages::lan(true);
 		$label = custompages::label(custompages::fields($cat['cp_fields']));
 
 		if($label === '')
@@ -115,7 +115,7 @@ class custompages_admin_form extends e_form
 			return '';
 		}
 
-		custompages::lan();
+		custompages::lan(true);
 
 		return "<div style='margin-bottom:1rem'>".custompages_form::viewButton($page).'</div>'
 			.custompages_form::render($id, $cat);

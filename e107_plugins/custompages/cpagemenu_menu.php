@@ -3,6 +3,7 @@
  * Custom Pages - "Latest articles" menu.
  * The newest pages the visitor may see, as a plain list of links with dates:
  * standalone pages and pages of books and chapters the visitor may see.
+ * Holder pages (Custom Pages > Preferences) are left out.
  * Markup: templates/pagelist_menu_template.php (a theme may override it).
  * Menu Manager options (e_menu.php): caption, limit.
  */
@@ -40,14 +41,18 @@ foreach($visible as $id => $parent)
 	}
 }
 
-$pages = e107::getDb()->createQueryBuilder()
+$query = e107::getDb()->createQueryBuilder()
 	->select('*')->from('page')
 	->whereIn('page_chapter', $allowed)
 	->where('page_title', '!=', '')
-	->where($visitor->predicate('page_class'))
-	->orderBy('page_datestamp', 'DESC')
-	->setMaxResults($limit)
-	->fetchAll();
+	->where($visitor->predicate('page_class'));
+
+if($holders = custompages::holders())
+{
+	$query->whereNotIn('page_sef', $holders);
+}
+
+$pages = $query->orderBy('page_datestamp', 'DESC')->setMaxResults($limit)->fetchAll();
 
 if(empty($pages))
 {
