@@ -1,0 +1,77 @@
+<?php
+/*
+ * Custom Pages - "Latest articles" menu.
+ * The newest pages the visitor may see, as a plain list of links with dates:
+ * standalone pages and pages of books and chapters the visitor may see.
+ * Markup: templates/pagelist_menu_template.php (a theme may override it).
+ * Menu Manager options (e_menu.php): caption, limit.
+ */
+
+if (!defined('e107_INIT')) { exit; }
+
+require_once(e_PLUGIN.'custompages/includes/custompages.php');
+
+custompages::lan();
+
+$menuParms = is_array($parm) ? $parm : array();
+$limit     = !empty($menuParms['limit']) ? max(1, min(50, (int) $menuParms['limit'])) : 10;
+
+$visitor = \e107\Userclass\Membership::current();
+
+// Visible chapters whose book is visible too (a book is a chapter with parent 0).
+$visible = array();
+$all     = e107::getDb()->createQueryBuilder()
+	->select('chapter_id', 'chapter_parent')->from('page_chapters')
+	->where($visitor->predicate('chapter_visibility'))
+	->fetchAll();
+
+foreach((array) $all as $row)
+{
+	$visible[(int) $row['chapter_id']] = (int) $row['chapter_parent'];
+}
+
+$allowed = array(0);
+
+foreach($visible as $id => $parent)
+{
+	if($parent === 0 || isset($visible[$parent]))
+	{
+		$allowed[] = $id;
+	}
+}
+
+$pages = e107::getDb()->createQueryBuilder()
+	->select('*')->from('page')
+	->whereIn('page_chapter', $allowed)
+	->where('page_title', '!=', '')
+	->where($visitor->predicate('page_class'))
+	->orderBy('page_datestamp', 'DESC')
+	->setMaxResults($limit)
+	->fetchAll();
+
+if(empty($pages))
+{
+	return null;
+}
+
+$tp       = e107::getParser();
+$template = e107::getTemplate('custompages', 'pagelist_menu', 'default');
+$sc       = e107::getScBatch('page', null, 'cpage');
+
+// The page batch is shared: give the viewed page its vars back afterwards,
+// other shortcodes ({CPAGE...}, Custom Pages fields) read them.
+$viewed = $sc->getVars();
+$items  = '';
+
+foreach($pages as $page)
+{
+	$sc->setVars($page);
+	$items .= $tp->parseTemplate($template['item'], true, $sc);
+}
+
+$sc->setVars($viewed);
+
+$caption = !empty($menuParms['caption'][e_LANGUAGE]) ? $menuParms['caption'][e_LANGUAGE]
+	: (!empty($menuParms['caption']) && is_string($menuParms['caption']) ? $menuParms['caption'] : LAN_CUSTOMPAGES_LATEST);
+
+e107::getRender()->tablerender($tp->toHTML($caption, false, 'TITLE'), $template['start'] . $items . $template['end'], 'pagelist-menu');
