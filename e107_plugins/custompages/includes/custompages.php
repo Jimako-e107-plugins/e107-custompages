@@ -145,6 +145,64 @@ class custompages
 
 
 	/**
+	 * Whether page lists (Latest Articles Menu) show holder pages like any
+	 * other page (preference "Show holder pages in page lists").
+	 *
+	 * @return bool
+	 */
+	public static function holdersListed()
+	{
+		return (bool) e107::getPlugPref('custompages', 'holders_listed', 0);
+	}
+
+
+	/**
+	 * Books and the chapters under them, for a book or chapter dropdown:
+	 * "Book" and "Book » Chapter", in the order of the page admin.
+	 *
+	 * @return array chapter id => label
+	 */
+	public static function chapterOptions()
+	{
+		$rows = self::query()
+			->select('chapter_id', 'chapter_name', 'chapter_parent')->from('page_chapters')
+			->orderBy('chapter_order', 'ASC')
+			->fetchAll();
+
+		$books    = array();
+		$chapters = array();
+
+		foreach((array) $rows as $row)
+		{
+			if((int) $row['chapter_parent'] === 0)
+			{
+				$books[(int) $row['chapter_id']] = $row['chapter_name'];
+			}
+			else
+			{
+				$chapters[(int) $row['chapter_parent']][(int) $row['chapter_id']] = $row['chapter_name'];
+			}
+		}
+
+		$tp      = e107::getParser();
+		$options = array();
+
+		foreach($books as $id => $name)
+		{
+			$book         = $tp->toText($name);
+			$options[$id] = $book;
+
+			foreach(varset($chapters[$id], array()) as $cid => $cname)
+			{
+				$options[$cid] = $book.' » '.$tp->toText($cname);
+			}
+		}
+
+		return $options;
+	}
+
+
+	/**
 	 * @param string $sef
 	 * @return int id of the standalone page with this SEF name, 0 for none
 	 */

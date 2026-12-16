@@ -1,13 +1,14 @@
 <?php
 /*
- * Custom Pages - administration.
+ * Custom Pages - administration: modes "pages" and "main" of
+ * custompages_admin_dispatcher (admin_menu.php).
  *
  * Pages: the standalone pages (no chapter), whatever their template, with a
  * link to view each and a form for the fields of its template.
  * Page templates: which page templates have fields, and what fields.
  */
 
-require_once(__DIR__.'/../../class2.php');
+require_once(__DIR__.'/../../../class2.php');
 
 if(!getperms('P') || !e107::isInstalled('custompages'))
 {
@@ -17,41 +18,7 @@ if(!getperms('P') || !e107::isInstalled('custompages'))
 
 require_once(e_PLUGIN.'custompages/includes/custompages.php');
 custompages::lan(true);
-
-
-class custompages_dispatcher extends e_admin_dispatcher
-{
-	protected $modes = array(
-		'pages' => array(
-			'controller' => 'custompages_pages_ui',
-			'path'       => null,
-			'ui'         => 'custompages_pages_form_ui',
-			'uipath'     => null,
-		),
-		'main' => array(
-			'controller' => 'custompages_main_ui',
-			'path'       => null,
-			'ui'         => 'custompages_main_form_ui',
-			'uipath'     => null,
-		),
-	);
-
-	protected $defaultMode = 'pages';
-
-	protected $adminMenu = array(
-		'pages/list'  => array('caption' => LAN_CUSTOMPAGES_PAGES, 'perm' => 'P'),
-		'main/list'   => array('caption' => LAN_CUSTOMPAGES_TEMPLATES, 'perm' => 'P'),
-		'main/create' => array('caption' => LAN_CUSTOMPAGES_TEMPLATE_CREATE, 'perm' => 'P'),
-		'pages/prefs' => array('caption' => LAN_PREFS, 'perm' => 'P'),
-	);
-
-	protected $adminMenuAliases = array(
-		'main/edit'    => 'main/list',
-		'pages/fields' => 'pages/list',
-	);
-
-	protected $menuTitle = LAN_PLUGIN_CUSTOMPAGES_NAME;
-}
+require_once(__DIR__.'/admin_menu.php');
 
 
 /**
@@ -66,7 +33,9 @@ class custompages_pages_ui extends e_admin_ui
 	protected $table       = 'page';
 	protected $pid         = 'page_id';
 	protected $perPage     = 30;
-	protected $listQry     = 'SELECT * FROM `#page` WHERE page_chapter = 0';
+	// Standalone pages only: no chapter, and a page half filled in (title or
+	// text), as cpage.php's page list tells pages from menu-only rows.
+	protected $listQry     = "SELECT * FROM `#page` WHERE page_chapter = 0 AND (page_title != '' OR page_text != '')";
 	protected $listOrder   = 'page_title ASC';
 	protected $batchDelete = false;
 
@@ -82,6 +51,7 @@ class custompages_pages_ui extends e_admin_ui
 
 	protected $prefs = array(
 		'holders' => array('title' => LAN_CUSTOMPAGES_HOLDERS, 'type' => 'textarea', 'data' => 'str', 'help' => LAN_CUSTOMPAGES_HOLDERS_HELP, 'writeParms' => array('rows' => 4)),
+		'holders_listed' => array('title' => LAN_CUSTOMPAGES_HOLDERS_LISTED, 'type' => 'boolean', 'data' => 'int', 'help' => LAN_CUSTOMPAGES_HOLDERS_LISTED_HELP),
 	);
 
 
@@ -295,7 +265,7 @@ class custompages_main_form_ui extends e_admin_form_ui
 
 
 
-new custompages_dispatcher();
+new custompages_admin_dispatcher('pages');
 
 require_once(e_ADMIN.'auth.php');
 e107::getAdminUI()->runPage();

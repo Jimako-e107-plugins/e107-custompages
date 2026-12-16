@@ -19,11 +19,15 @@ Admin > Plugins.
 
 ## How it works
 
+Admin files are in `admin/`: `admin_menu.php` holds the one dispatcher and the
+menu of all admin pages, `admin_config.php` the pages, page templates and holder
+pages, `admin_latest_articles.php` the defaults of the Latest Articles Menu.
+
 - **Pages** (plugin admin, the first screen): every standalone page, whatever
   its template, with a *View page* button. A page whose template has a
   definition also gets a *Fields* button: the form of its fields, without the
   rest of the page editor.
-- **Page templates** (plugin admin): one definition per page template key,
+- **Page Templates** (plugin admin): one definition per page template key,
   e.g. `knowledge-base`. It holds the fields, defined the same way as chapter
   or featurebox custom fields. The *Tab label* of the fields is the name of
   the tab in the page editor.
@@ -76,17 +80,23 @@ part of the site with the same address: the page `download` for the download
 plugin at `/download/`. The plugin's route wins, so the page itself is never
 shown at that address; templates read its fields with `sef=download`.
 
-- Preference: Custom Pages > Preferences > Holder pages, one SEF name per line.
+- Preference: Custom Pages > Holder Pages, one SEF name per line.
 - `e_module.php`: `page.php?id=N` or `page.php?N` of a holder page sends the
   visitor to `/name/` (301). After an update, rescan the plugin addons
   (Admin > Plugins > Scan plugin directories) so e107 loads `e_module.php`.
 - The Pages list marks holder pages with a "holder" badge.
+- "Show holder pages in page lists" (same screen, off by default): on, the Latest Articles
+  Menu lists holder pages like any other page.
 
 ## Menu: Latest articles (`cpagemenu_menu`)
 
 The newest pages the visitor may see: standalone pages and pages of books and chapters the
-visitor may see, without holder pages. A list group with the title and the date as a badge. Menu Manager options: caption and limit (default 10).
+visitor may see, without holder pages (see Holder pages). A list group with the title and the date as a badge.
 
+- Settings: caption, number of pages (default 10) and one book (with its chapters) or one
+  chapter. Defaults in Custom Pages > Latest Articles Menu; Menu Manager can override each of
+  them for one placement, an empty option keeps the default. Removing the menu from Menu
+  Manager loses only its overrides.
 - Markup: `templates/pagelist_menu_template.php`, key `default`. A theme overrides it in
   `templates/custompages/pagelist_menu_template.php`.
 - Item shortcodes come from the core page batch: `{CPAGEURL}`, `{CPAGETITLE}`, `{CPAGEDATE=short}`...
@@ -108,3 +118,8 @@ section open. Prints nothing on any other page. Menu Manager options: caption, s
 - Video marker: add a `boolean` custom field named `video` to the chapter and switch it on
   for pages that contain a video. In the key `default` those pages get `icon_video` instead
   of `icon` (`{ICON}`) and the key `video` (`{VIDEO}`); the plugin's markup shows a "video" badge.
+
+## Upgrade to 0.5.0
+
+The admin moved to `admin/`. Delete the old `e107_plugins/custompages/admin_config.php` on
+the server, then update the plugin in Admin > Plugins (adds the Latest articles prefs).

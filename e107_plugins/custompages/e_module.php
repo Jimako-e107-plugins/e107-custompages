@@ -2,7 +2,7 @@
 /*
  * Custom Pages - holder pages.
  *
- * A holder page (preference "Holder pages") only keeps custom fields for
+ * A holder page (preference "Holder Pages") only keeps custom fields for
  * another part of the site with the same address, e.g. the page "download"
  * for the download plugin at /download/. Opened through page.php (page.php?id=80
  * or page.php?80) it would show an empty page, so the visitor is sent to /sef/.

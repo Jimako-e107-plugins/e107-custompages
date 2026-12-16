@@ -24,7 +24,12 @@ class custompages_menu
 			return $fields;
 		}
 
-		$fields['limit']   = array('title' => LAN_LIMIT, 'type' => 'number', 'writeParms' => array('default' => 10));
+		// cpagemenu: an empty option uses the plugin's default
+		// (Custom Pages > Latest Articles Menu).
+		$fields['caption']['help'] = LAN_CUSTOMPAGES_MENU_DEFAULT;
+		$fields['limit']   = array('title' => LAN_LIMIT, 'type' => 'number', 'help' => LAN_CUSTOMPAGES_MENU_DEFAULT);
+		$fields['chapter'] = array('title' => LAN_CUSTOMPAGES_LATEST_CHAPTER, 'type' => 'dropdown', 'help' => LAN_CUSTOMPAGES_LATEST_CHAPTER_HELP,
+			'writeParms' => array('optArray' => array('' => LAN_CUSTOMPAGES_PLUGIN_DEFAULT, 0 => '('.LAN_ALL.')') + custompages::chapterOptions()));
 
 		return $fields;
 	}
